@@ -35,20 +35,22 @@ my app."
     auto-reactivates when STRIPE_SECRET_KEY + STRIPE_PRICE_ID_PRO_MONTHLY set
 - Tested: iteration_1.json — backend 7/7, frontend flows 100%
 
-## Known credential gaps (user must supply, in /app/frontend/.env)
-- FIREBASE_SERVICE_ACCOUNT_BASE64 — STILL MISSING (user pasted an OAuth client
-  config from wrong project e-commerce-d1a09 instead of a service account key
-  for chrono-8ebda). REQUIRED for all authed backend endpoints. Without it
-  every requireAuth endpoint returns 401.
-- CONFIGURED June 12, 2026: GEMINI_API_KEY (valid), VITE_GOOGLE_CLIENT_ID,
-  real Stripe test keys (price $4/mo recurring, verified) → /api/billing/config
-  now returns "subscription" mode, Razorpay test keys (plan ₹149/mo verified),
-  CLIENT_URL=preview URL (no production Cloud Run URL exists yet)
-- Webhooks NOT yet registered in provider dashboards (user action):
-  Stripe → https://chrono-ai-app.preview.emergentagent.com/api/billing/webhook
-  Razorpay → https://chrono-ai-app.preview.emergentagent.com/api/billing/razorpay/webhook
-- Google OAuth client javascript_origins only allows aistudio.google.com —
-  Calendar OAuth from preview domain will fail until user adds the origin
+## Credentials status (all in /app/frontend/.env — June 12, 2026)
+- ALL CONFIGURED & E2E-VERIFIED: FIREBASE_SERVICE_ACCOUNT_BASE64 (chrono-8ebda),
+  GEMINI_API_KEY, VITE_GOOGLE_CLIENT_ID, real Stripe test keys (subscription
+  mode $4/mo — full payment E2E passed: checkout → webhook → Pro badge),
+  Razorpay test keys (subscription creation verified; widget flow works),
+  CLIENT_URL=preview URL (no production Cloud Run URL yet — must be swapped
+  when deployed, along with re-pointing Stripe/Razorpay dashboard webhooks)
+- Webhooks registered by user in both dashboards → Stripe webhook confirmed
+  firing (synced tier=pro in Firestore)
+- KNOWN ACCOUNT LIMITATION: Razorpay QR Codes API returns 404 even on direct
+  calls — the QR Codes product is not enabled on the user's Razorpay account.
+  Code is fine; user must enable QR Codes in Razorpay dashboard/support. Until
+  then 'Scan UPI QR' shows a graceful error.
+- Minor UX note: paywall headline price is ₹149/mo hardcoded (Stripe sub is
+  $4/mo) — cosmetic, flagged by testing agent, not fixed (pass-mode note was
+  added earlier; subscription-mode dual-currency display is P2)
 
 ## Test account
 e2e-test-chrono@example.com / TestPass123! (real Firebase project)
