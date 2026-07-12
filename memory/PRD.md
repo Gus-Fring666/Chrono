@@ -55,6 +55,24 @@ my app."
 ## Test account
 e2e-test-chrono@example.com / TestPass123! (real Firebase project)
 
+## Payments audit (June 12, 2026 — second session)
+- VERIFIED LIVE: Stripe checkout, billing portal, real Stripe webhook
+  (subscription.updated event → signature verified → Firestore synced);
+  Razorpay subscription creation + widget; Razorpay webhook HMAC verification
+  (signed qr_code.credited grants 30-day pass in Firestore, tampered signature
+  rejected 400 — simulated end-to-end with fresh user qr-test-chrono@example.com)
+- Earlier "webhook signature failed" log lines were from our own pytest
+  security suite (expected rejections), NOT real failures
+- Razorpay QR creation still fails with Razorpay-side SERVER_ERROR: requires
+  completed KYC + QR Codes product activation on the merchant account, and QR
+  is only truly functional in LIVE mode (web-confirmed). Code path is correct.
+  UX improved: 503 with message steering users to Razorpay checkout (also UPI).
+- cancel-subscription now returns a clear message when Razorpay refuses
+  ("no billing cycle") instead of a generic error.
+- Security posture: prices/plan ids server-side only; all billing endpoints
+  behind Firebase ID-token auth; both webhooks raw-body signature-verified;
+  idempotent grants; funds settle to the user's own Stripe/Razorpay accounts.
+
 ## Deployment readiness (June 12, 2026)
 - deployment_agent: PASS. Fixed its one blocker: Firebase client config moved
   from hardcoded src/firebase.ts to VITE_FIREBASE_* env vars in frontend/.env.

@@ -123,6 +123,14 @@ razorpayRouter.post('/api/billing/razorpay/create-qr-code', requireAuth, async (
     res.json({ id: qrCode.id, imageUrl: qrCode.image_url, closeBy: qrCode.close_by });
   } catch (err: any) {
     console.error('[Razorpay] create-qr-code failed:', err);
+    // Razorpay returns these when the QR Codes product isn't enabled /
+    // KYC-activated on the merchant account - not something a retry fixes.
+    const desc: string = err?.error?.description || '';
+    if (err?.error?.code === 'SERVER_ERROR' || desc.includes('not found on the server')) {
+      return res.status(503).json({
+        error: 'UPI QR is temporarily unavailable. Please use "Pay with UPI / Cards (Razorpay)" instead — it supports UPI too.',
+      });
+    }
     res.status(500).json({ error: 'Could not generate QR code. Please try again.' });
   }
 });
@@ -155,6 +163,12 @@ razorpayRouter.post('/api/billing/razorpay/cancel-subscription', requireAuth, as
     res.json({ success: true });
   } catch (err: any) {
     console.error('[Razorpay] cancel-subscription failed:', err);
+    const desc: string = err?.error?.description || '';
+    if (desc.toLowerCase().includes('cannot be cancelled')) {
+      return res.status(400).json({
+        error: 'This subscription has no active billing cycle to cancel yet. If you were charged, please contact support.',
+      });
+    }
     res.status(500).json({ error: 'Could not cancel your subscription. Please try again.' });
   }
 });
