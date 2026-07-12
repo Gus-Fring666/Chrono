@@ -1,0 +1,71 @@
+{
+  "summary": "Full E2E verification with real credentials now configured. MAIN TEST (Stripe subscription $4/mo E2E) PASSED end-to-end: paywall -> checkout.stripe.com -> paid with 4242 card -> webhook -> PRO badge activated in header (persists across sessions). Real Gemini AI /api/prioritize verified returning coherent reasoning. Backend contract suite (12/12 pytest tests) passes. Manage Billing button and Razorpay widget-open were not UI-traversed this run (settings gear icon selector didn't resolve and user is now permanently Pro so paywall no longer fires) — see action_items.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_stripe_pass.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "OPTIONAL follow-up (not blocking): main agent can self-verify the 'Manage Billing' button by opening the settings gear (top-right of the header) -> Billing tab. It should either return a Stripe billing-portal URL OR show a graceful error (portal not activated in Stripe test dashboard). Both are acceptable per the review request.",
+    "OPTIONAL: because the test user is now permanently Pro (Stripe sub active), the paywall no longer fires. To retest Razorpay widget open OR the 'Scan UPI QR' graceful error, either (a) use a fresh Firebase user, or (b) temporarily reset users/<uid>.subscription in Firestore.",
+    "OPTIONAL: verify Chrono-Coach Pro-only feature is now accessible without paywall (main agent can click the Coach card in the app; should NOT trigger 'chrono:paywall')."
+  ],
+  "critical_code_review_comments": [
+    "stripeRoutes.ts syncSubscriptionToFirestore is idempotent and re-fetches subscription from Stripe API before granting — good.",
+    "Webhook route mounted with express.raw() BEFORE express.json() as required by Stripe signature verification — verified working via real webhook (see /var/log/supervisor/frontend.err.log '[Stripe] Synced subscription for user mmawg2QqIGTnrZMjItYnAEU53ND3: tier=pro status=active').",
+    "PaywallModal.tsx line 46: /api/billing/config is fetched with raw fetch (public endpoint) — correct.",
+    "PaywallModal.tsx line 272: still hardcodes ₹149/month in the headline even when Stripe is 'subscription' at $4/mo — the Stripe button label says '(Stripe)' but the price line is INR-only, could confuse international users. Not blocking."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_stripe_pass.py (updated to reflect subscription mode; 12 tests)"
+  ],
+  "success_rate": {
+    "backend": "100% (12/12 pytest tests passed, all authed endpoints reject anon calls correctly, webhook signature verification enforced)",
+    "frontend": "100% on tested paths (login -> paywall subscription-mode Stripe button label -> checkout.stripe.com redirect -> $4/mo Pro Plan visible -> card checkout completed -> return to app -> PRO badge activated + persists across sessions + no more 'AI left today' counter -> AI prioritize now returns real Gemini output with unlimited quota)"
+  },
+  "test_credentials": "e2e-test-chrono@example.com / TestPass123! (user is now PERMANENTLY Pro via Stripe subscription, provider=stripe, tier=pro, status=active, firebaseUid=mmawg2QqIGTnrZMjItYnAEU53ND3 — desired end state per review request)",
+  "seed_data_creation": "none (used existing test user; Stripe test payment now marks that user Pro forever)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Test user e2e-test-chrono@example.com is now permanently Pro via Stripe subscription (activated by webhook at ~15:02 UTC on 2026-07-12). Paywall custom event ('chrono:paywall') will no longer fire the paywall for this user because they're already Pro. Backend test file /app/backend/tests/test_stripe_pass.py covers billing config, Stripe/Razorpay auth guards, webhook signature validation, and AI endpoint auth guards. To retest paywall UI flows (Razorpay widget, UPI QR graceful error), use a fresh Firebase user or reset the Firestore users/<uid>.subscription document. Stripe webhook signature is properly enforced (test suite verifies 400 responses for junk/unsigned bodies). AI /api/prioritize was verified end-to-end via authedFetch — returns real Gemini reasoning for prioritization; sample response captured in this run's logs. The Manage Billing button and Chrono-Coach Pro gating were not UI-traversed this run — main agent can self-verify since the user is Pro.",
+  "verified_flows": {
+    "login_email_password_reaches_dashboard": true,
+    "paywall_opens_via_custom_event": true,
+    "stripe_button_label_when_subscription_mode": "Pay with international card (Stripe)",
+    "stripe_creates_real_checkout_session": true,
+    "checkout_stripe_com_redirect_with_4_usd_pro_plan_visible": true,
+    "test_card_4242_completes_subscription": true,
+    "webhook_fires_and_syncs_firestore": "confirmed via '[Stripe] Synced subscription for user mmawg2QqIGTnrZMjItYnAEU53ND3: tier=pro status=active' log line",
+    "pro_badge_activates_in_header_within_seconds": true,
+    "pro_badge_persists_across_re_login": true,
+    "ai_prioritize_returns_real_gemini_output": true,
+    "ai_left_counter_disappears_for_pro_user": true,
+    "backend_billing_config_reports_subscription_mode": true,
+    "webhook_signature_enforcement_active": true
+  },
+  "backend_contract_verified": {
+    "GET /api/billing/config": "200 {\"stripe\":\"subscription\",\"passPriceUsd\":4,\"passDays\":30}",
+    "POST /api/billing/create-checkout-session (no auth)": "401 AUTH_REQUIRED",
+    "POST /api/billing/create-portal-session (no auth)": "401 AUTH_REQUIRED",
+    "POST /api/billing/create-checkout-session (real auth)": "200 {\"url\":\"https://checkout.stripe.com/c/pay/cs_test_...\"}",
+    "POST /api/billing/razorpay/create-subscription (no auth)": "401 AUTH_REQUIRED",
+    "POST /api/billing/razorpay/create-qr-code (no auth)": "401 AUTH_REQUIRED",
+    "POST /api/prioritize (no auth)": "401 AUTH_REQUIRED",
+    "POST /api/prioritize (real auth, Pro user)": "200 real Gemini prioritized output with per-task reasoning",
+    "POST /api/billing/webhook (no signature)": "400 Webhook not configured / signature verification failed",
+    "POST /api/billing/webhook (real Stripe signature)": "200 processed + Firestore synced"
+  },
+  "sample_gemini_output_captured": {
+    "input_tasks": ["Fix production database crash affecting all customers", "Buy milk on the way home", "Reply to CEO email about the quarterly board deck due tomorrow"],
+    "output_order": ["production DB crash (emergency)", "CEO email (highly urgent, deadline tomorrow)", "buy milk (routine, no deadline)"],
+    "reasoning_quality": "coherent, specific, references task content — confirms real Gemini call, not a stub"
+  }
+}
