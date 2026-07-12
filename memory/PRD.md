@@ -55,6 +55,17 @@ my app."
 ## Test account
 e2e-test-chrono@example.com / TestPass123! (real Firebase project)
 
+## Deployment readiness (June 12, 2026)
+- deployment_agent: PASS. Fixed its one blocker: Firebase client config moved
+  from hardcoded src/firebase.ts to VITE_FIREBASE_* env vars in frontend/.env.
+  App re-verified working after the change.
+- User plan: deploy to Emergent production → attach custom domain (Entri flow)
+  → then give me the final URL for Capacitor server.url + update CLIENT_URL +
+  re-point Stripe/Razorpay dashboard webhooks to it.
+- Razorpay QR: user is enabling the QR Codes product in their Razorpay
+  dashboard (steps provided); re-verify create-qr-code endpoint once done and
+  remind about adding the qr_code.credited webhook event.
+
 ## Prioritized backlog
 - P0: User supplies FIREBASE_SERVICE_ACCOUNT_BASE64 → full E2E payment test
 - P0 (original brief): Capacitor native wrap — needs production URL from user
