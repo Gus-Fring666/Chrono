@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      // A user can read their own profile, including their subscription
+      // and usage fields, so the client UI can show "Pro" badges / quota
+      // counters in real time.
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Users may create their own doc on signup and update basic profile
+      // fields (name, email) — but NEVER the subscription or usage fields.
+      // Those are only ever written by the backend using the Firebase Admin
+      // SDK (server/billing.ts, server/stripeRoutes.ts, server/razorpayRoutes.ts),
+      // which bypasses these rules entirely. This is what stops a user from
+      // opening the browser console and setting their own plan to 'pro'.
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && !('subscription' in request.resource.data)
+                    && !('usage' in request.resource.data);
+
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && !request.resource.data.diff(resource.data).affectedKeys()
+                          .hasAny(['subscription', 'usage']);
+
+      // Sub-collections: tasks, voiceNotes, etc. — unchanged from before,
+      // still fully scoped to the owning user.
+      match /{subcollection}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}
