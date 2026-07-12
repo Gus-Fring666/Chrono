@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, X, Check, Loader2 } from 'lucide-react';
 import { authedFetch } from '../lib/apiClient';
-import { PRO_MONTHLY_PRICE_INR } from '../shared/entitlements';
+import { PRO_MONTHLY_PRICE_INR, PRO_MONTHLY_PRICE_USD } from '../shared/entitlements';
 
 declare global {
   interface Window {
@@ -271,6 +271,11 @@ export default function PaywallModal({ userId }: PaywallModalProps) {
           <div>
             <span className="text-2xl font-bold text-white">₹{PRO_MONTHLY_PRICE_INR}</span>
             <span className="text-white/50 text-sm"> / month</span>
+            {stripeMode === 'pass' && (
+              <p data-testid="pass-price-note" className="text-xs text-white/50 mt-1">
+                or ${PRO_MONTHLY_PRICE_USD} one-time by card — 30-day Pro pass, no auto-renew
+              </p>
+            )}
           </div>
         </div>
 

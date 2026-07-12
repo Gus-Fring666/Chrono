@@ -1,0 +1,56 @@
+# Chrono AI — PRD / Agent Memory
+
+## Original problem statement
+Chrono AI: AI-powered productivity web app (tasks, daily planning, Pomodoro,
+goals, calendar, voice notes, AI coach via Gemini). React 19 + TS + Vite +
+Express (single server.ts, port 3000), Firebase Auth + Firestore, dual billing
+(Stripe international + Razorpay India incl. UPI QR one-time pass), PWA.
+Uploaded as chrono-with-payments.zip. Long-term goal: Capacitor native wrap for
+Play Store. Latest user request (this session): "Add the Stripe integration to
+my app."
+
+## Architecture in this environment
+- /app/frontend — the entire Chrono app (Express + Vite middleware, port 3000,
+  supervisor program "frontend" runs `tsx server.ts` via yarn start)
+- /app/backend — thin FastAPI proxy (port 8001) forwarding ALL requests to
+  localhost:3000 so the ingress /api routing works (EXPRESS_TARGET in .env)
+- Firebase project: chrono-8ebda (client config hardcoded in src/firebase.ts)
+
+## What's been implemented (June 12, 2026 session)
+- Codebase set up and running in preview (Vite allowedHosts enabled for dev)
+- Stripe one-time "30-day Pro pass" flow using Emergent test key
+  (STRIPE_API_KEY=sk_test_emergent → Emergent Stripe proxy
+  https://integrations.emergentagent.com/stripe/v1):
+  - server/stripePassRoutes.ts: POST /api/billing/stripe/create-pass-checkout,
+    GET /api/billing/stripe/pass-status/:sessionId (idempotent Firestore-
+    transaction grant), POST /api/webhook/stripe (re-fetches session, never
+    trusts payload), GET /api/billing/config (tells frontend which Stripe mode)
+  - payment_transactions Firestore collection records every checkout
+  - types.ts: PaymentProvider += 'stripe_pass'; entitlements.ts time-boxes
+    stripe_pass like razorpay_qr (30-day expiry)
+  - PaywallModal: config-driven Stripe button (pass vs subscription), return
+    polling via ?stripe_pass_session_id, pass price note; BillingSettingsPanel
+    handles stripe_pass (expiry text + Renew Pro Pass button)
+  - Existing recurring Stripe subscription code (stripeRoutes.ts) UNTOUCHED —
+    auto-reactivates when STRIPE_SECRET_KEY + STRIPE_PRICE_ID_PRO_MONTHLY set
+- Tested: iteration_1.json — backend 7/7, frontend flows 100%
+
+## Known credential gaps (user must supply, in /app/frontend/.env)
+- FIREBASE_SERVICE_ACCOUNT_BASE64 — REQUIRED for all authed backend endpoints
+  (AI + billing). Without it every requireAuth endpoint returns 401.
+- GEMINI_API_KEY — AI endpoints fall back to local non-AI logic without it
+- Razorpay keys (RAZORPAY_KEY_ID/SECRET/PLAN_ID/WEBHOOK_SECRET) — unconfigured
+- Firestore API appeared disabled on project chrono-8ebda during testing
+  (client writes permission-denied) — user should verify in Firebase console
+
+## Test account
+e2e-test-chrono@example.com / TestPass123! (real Firebase project)
+
+## Prioritized backlog
+- P0: User supplies FIREBASE_SERVICE_ACCOUNT_BASE64 → full E2E payment test
+- P0 (original brief): Capacitor native wrap — needs production URL from user
+  (live remote mode, server.url), package id com.chrono.ai, icons/splash from
+  public/icons/icon-512.png, @capacitor/status-bar #8E1616, safe-area CSS
+- P1: Real app icons (placeholders now), FCM push notifications
+- P2: Growth loop (referrals, shareable weekly stats card, public SEO Pomodoro
+  page), Play Store prerequisites (privacy policy URL, console accounts)
