@@ -36,12 +36,19 @@ my app."
 - Tested: iteration_1.json — backend 7/7, frontend flows 100%
 
 ## Known credential gaps (user must supply, in /app/frontend/.env)
-- FIREBASE_SERVICE_ACCOUNT_BASE64 — REQUIRED for all authed backend endpoints
-  (AI + billing). Without it every requireAuth endpoint returns 401.
-- GEMINI_API_KEY — AI endpoints fall back to local non-AI logic without it
-- Razorpay keys (RAZORPAY_KEY_ID/SECRET/PLAN_ID/WEBHOOK_SECRET) — unconfigured
-- Firestore API appeared disabled on project chrono-8ebda during testing
-  (client writes permission-denied) — user should verify in Firebase console
+- FIREBASE_SERVICE_ACCOUNT_BASE64 — STILL MISSING (user pasted an OAuth client
+  config from wrong project e-commerce-d1a09 instead of a service account key
+  for chrono-8ebda). REQUIRED for all authed backend endpoints. Without it
+  every requireAuth endpoint returns 401.
+- CONFIGURED June 12, 2026: GEMINI_API_KEY (valid), VITE_GOOGLE_CLIENT_ID,
+  real Stripe test keys (price $4/mo recurring, verified) → /api/billing/config
+  now returns "subscription" mode, Razorpay test keys (plan ₹149/mo verified),
+  CLIENT_URL=preview URL (no production Cloud Run URL exists yet)
+- Webhooks NOT yet registered in provider dashboards (user action):
+  Stripe → https://chrono-ai-app.preview.emergentagent.com/api/billing/webhook
+  Razorpay → https://chrono-ai-app.preview.emergentagent.com/api/billing/razorpay/webhook
+- Google OAuth client javascript_origins only allows aistudio.google.com —
+  Calendar OAuth from preview domain will fail until user adds the origin
 
 ## Test account
 e2e-test-chrono@example.com / TestPass123! (real Firebase project)
