@@ -84,6 +84,24 @@ e2e-test-chrono@example.com / TestPass123! (real Firebase project)
   dashboard (steps provided); re-verify create-qr-code endpoint once done and
   remind about adding the qr_code.credited webhook event.
 
+## Code review pass (June 19, 2026)
+- APPLIED: XSS fix (DOMPurify sanitization on Chrono-Coach dangerouslySetInnerHTML,
+  ALLOWED_TAGS strong/em/br) — verified rendering unchanged; index-as-key fixes
+  (planner hour rows keyed by timeLabel, AI goal suggestions composite key);
+  empty catch blocks now log context (GCalContext, DailyGoalsPanel,
+  DailyPlannerPanel, useSpeechRecognition benign ones commented); inline motion
+  objects hoisted to module constants (PanelTransition, TodoListPanel);
+  GCal context value memoized. tsc clean; app + panels + coach verified live.
+- FALSE POSITIVES (not changed, verified correct): hook dependency warnings in
+  useTaskReminders/useSubscription/useDailyStreak/GCalContext — flagged "deps"
+  were TS types, module imports, stable setters, or functions defined inside
+  the effect; actual dep arrays are complete.
+- DEFERRED (documented, high regression risk vs. verified payment flows):
+  GCal token storage migration localStorage→httpOnly cookies (would require
+  proxying all Calendar calls through backend; GIS tokens are 1h, no refresh
+  token stored); splitting large components (DailyGoalsPanel/App/TodoListPanel/
+  ProductivityCoach); server.ts + razorpayRoutes complexity refactors.
+
 ## Prioritized backlog
 - P0: User supplies FIREBASE_SERVICE_ACCOUNT_BASE64 → full E2E payment test
 - P0 (original brief): Capacitor native wrap — needs production URL from user

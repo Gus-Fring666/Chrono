@@ -35,7 +35,9 @@ export default function DailyGoalsPanel({ userId, onClose }: DailyGoalsPanelProp
         const all = JSON.parse(local) as Goal[];
         const today = getLocalDateString();
         return all.filter(g => g.date === today);
-      } catch (e) {}
+      } catch (e) {
+        console.warn('[Goals] Ignoring corrupt local goals backup:', e);
+      }
     }
     return [];
   });
@@ -117,7 +119,9 @@ export default function DailyGoalsPanel({ userId, onClose }: DailyGoalsPanelProp
           const all = JSON.parse(local) as Goal[];
           setAllTimeGoals(all);
           setGoals(all.filter(g => g.date === todayStr));
-        } catch (e) {}
+        } catch (e) {
+          console.warn('[Goals] Ignoring corrupt local goals backup after Firestore error:', e);
+        }
       }
     });
 
@@ -656,7 +660,7 @@ export default function DailyGoalsPanel({ userId, onClose }: DailyGoalsPanelProp
                 <h4 className="font-bold text-sm text-[#8E1616]">We suggest these {suggestions.length} goals for today:</h4>
                 <div className="flex flex-col gap-2.5 max-h-[35vh] overflow-y-auto pr-1">
                   {suggestions.map((s, idx) => (
-                    <div key={idx} className="bg-white/80 p-3 rounded-lg border-l-4 border-purple-600 flex flex-col gap-1">
+                    <div key={`${idx}-${s.name}`} className="bg-white/80 p-3 rounded-lg border-l-4 border-purple-600 flex flex-col gap-1">
                       <div className="flex justify-between items-center">
                         <span className="text-[10px] font-extrabold uppercase bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">
                           {s.category}

@@ -169,7 +169,9 @@ export function GCalProvider({ children }: { children: React.ReactNode }) {
         if (errorJson?.error?.message) {
           errorMessage = `${errorJson.error.message} (${res.status})`;
         }
-      } catch (e) {}
+      } catch {
+        // Non-JSON error body — the status-code message above is used instead.
+      }
       throw new Error(errorMessage);
     }
     return res.json();
@@ -184,7 +186,10 @@ export function GCalProvider({ children }: { children: React.ReactNode }) {
         `/calendars/primary/events?timeMin=${start}&timeMax=${end}&singleEvents=true&orderBy=startTime`
       );
       return data.items || [];
-    } catch { return []; }
+    } catch (err) {
+      console.error('[GCal] fetchTodayEvents failed:', err);
+      return [];
+    }
   }, [calendarFetch]);
 
   const fetchUpcomingEvents = useCallback(async (days = 7): Promise<GCalEvent[]> => {
@@ -195,7 +200,10 @@ export function GCalProvider({ children }: { children: React.ReactNode }) {
         `/calendars/primary/events?timeMin=${now.toISOString()}&timeMax=${end.toISOString()}&singleEvents=true&orderBy=startTime&maxResults=20`
       );
       return data.items || [];
-    } catch { return []; }
+    } catch (err) {
+      console.error('[GCal] fetchUpcomingEvents failed:', err);
+      return [];
+    }
   }, [calendarFetch]);
 
 // Helper to safely parse time strings (e.g. "9:00 PM", "18:30", "9:00") into "HH:MM" 24h format
@@ -307,8 +315,13 @@ function parseDateToYMD(dateStr: string): string {
     }
   }, [calendarFetch]);
 
+  const contextValue = React.useMemo(
+    () => ({ isConnected, accessToken, connect, disconnect, addEvent, fetchTodayEvents, fetchUpcomingEvents }),
+    [isConnected, accessToken, connect, disconnect, addEvent, fetchTodayEvents, fetchUpcomingEvents]
+  );
+
   return (
-    <GCalContext.Provider value={{ isConnected, accessToken, connect, disconnect, addEvent, fetchTodayEvents, fetchUpcomingEvents }}>
+    <GCalContext.Provider value={contextValue}>
       {children}
     </GCalContext.Provider>
   );

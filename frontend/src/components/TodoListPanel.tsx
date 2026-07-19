@@ -10,6 +10,11 @@ import { authedFetch } from '../lib/apiClient';
 import { useDailyStreak } from '../hooks/useDailyStreak';
 import { motion, AnimatePresence } from 'motion/react';
 
+// Hoisted so a new object isn't allocated on every render.
+const TASK_INITIAL = { opacity: 0, y: 8 };
+const TASK_ANIMATE = { opacity: 1, y: 0 };
+const TASK_EXIT = { opacity: 0, scale: 0.95, x: 40, transition: { duration: 0.2 } };
+
 interface TodoListPanelProps {
   userId: string;
   onClose: () => void;
@@ -445,9 +450,9 @@ export default function TodoListPanel({ userId, onClose, onOpenCoach }: TodoList
                   <motion.div
                     key={t.id}
                     layout
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, x: 40, transition: { duration: 0.2 } }}
+                    initial={TASK_INITIAL}
+                    animate={TASK_ANIMATE}
+                    exit={TASK_EXIT}
                     className="bg-[#ffb082] rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-8 border-[#8E1616]"
                   >
                   <div className="flex-1 flex flex-col gap-1.5">

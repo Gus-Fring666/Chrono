@@ -108,7 +108,9 @@ export default function DailyPlannerPanel({ userId, onClose }: DailyPlannerPanel
     if (local) {
       try {
         setPlannerData(JSON.parse(local));
-      } catch (e) {}
+      } catch (e) {
+        console.warn('[Planner] Ignoring corrupt local planner backup:', e);
+      }
     } else {
       setPlannerData({});
     }
@@ -134,7 +136,9 @@ export default function DailyPlannerPanel({ userId, onClose }: DailyPlannerPanel
               isInitial = false;
               return;
             }
-          } catch (e) {}
+          } catch (e) {
+            console.warn('[Planner] Ignoring corrupt local planner backup during cloud sync:', e);
+          }
         }
         setPlannerData({});
       }
@@ -145,7 +149,9 @@ export default function DailyPlannerPanel({ userId, onClose }: DailyPlannerPanel
       if (localDataStr) {
         try {
           setPlannerData(JSON.parse(localDataStr));
-        } catch (e) {}
+        } catch (e) {
+          console.warn('[Planner] Ignoring corrupt local planner backup after Firestore error:', e);
+        }
       }
     });
 
@@ -382,7 +388,7 @@ export default function DailyPlannerPanel({ userId, onClose }: DailyPlannerPanel
 
           <div className="flex-1 overflow-y-auto space-y-3.5 pr-2">
             {hours.map((timeLabel, index) => (
-              <div key={index} className="flex items-center gap-4 bg-[#ffb082] rounded-xl p-3 shadow-sm border border-orange-400/30">
+              <div key={timeLabel} className="flex items-center gap-4 bg-[#ffb082] rounded-xl p-3 shadow-sm border border-orange-400/30">
                 <div className="w-24 text-sm font-bold text-indigo-900 select-none flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 shrink-0 text-indigo-700" />
                   <span>{timeLabel.split(' ')[0]}</span>

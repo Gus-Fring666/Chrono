@@ -32,7 +32,9 @@ export function useSpeechRecognition(options: UseSpeechRecognitionOptions = {}):
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
-        } catch (e) {}
+        } catch (e) {
+          // stop() on an already-ended recognition throws benignly — safe to ignore.
+        }
       }
     };
   }, []);
@@ -92,7 +94,9 @@ export function useSpeechRecognition(options: UseSpeechRecognitionOptions = {}):
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
-      } catch (e) {}
+      } catch (e) {
+        // stop() on an already-ended recognition throws benignly — safe to ignore.
+      }
     }
     setIsListening(false);
   }, []);

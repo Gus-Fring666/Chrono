@@ -6,6 +6,7 @@ import { Sparkles, Send, Bot, X, CheckSquare, Calendar, ChevronRight, Check } fr
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import MicButton from './MicButton';
 import { authedFetch } from '../lib/apiClient';
+import DOMPurify from 'dompurify';
 
 interface ProductivityCoachProps {
   userId: string;
@@ -245,12 +246,15 @@ export default function ProductivityCoach({ userId, isOpen, onClose }: Productiv
             <div key={m.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] rounded-2xl p-4 shadow-sm relative ${isUser ? 'bg-orange-600 text-white rounded-tr-none' : 'bg-white/5 border border-white/10 text-[#F5E8C7] rounded-tl-none'}`}>
                 
-                {/* Text render (supports simple formatting) */}
+                {/* Text render (supports simple formatting) — sanitized to block XSS */}
                 <p className="text-sm leading-relaxed whitespace-pre-wrap font-medium"
                     dangerouslySetInnerHTML={{
-                      __html: m.text
-                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                      __html: DOMPurify.sanitize(
+                        m.text
+                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/\*(.*?)\*/g, '<em>$1</em>'),
+                        { ALLOWED_TAGS: ['strong', 'em', 'br'], ALLOWED_ATTR: [] }
+                      )
                     }}
                   />
 

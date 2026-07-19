@@ -19,10 +19,10 @@ export default function PanelTransition({ panelKey, show, children }: PanelTrans
       {show && (
         <motion.div
           key={panelKey}
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          initial={PANEL_INITIAL}
+          animate={PANEL_ANIMATE}
+          exit={PANEL_EXIT}
+          transition={PANEL_TRANSITION}
         >
           {children}
         </motion.div>
@@ -30,3 +30,9 @@ export default function PanelTransition({ panelKey, show, children }: PanelTrans
     </AnimatePresence>
   );
 }
+
+// Hoisted so a new object isn't allocated on every render.
+const PANEL_INITIAL = { opacity: 0, scale: 0.98 };
+const PANEL_ANIMATE = { opacity: 1, scale: 1 };
+const PANEL_EXIT = { opacity: 0, scale: 0.98 };
+const PANEL_TRANSITION = { duration: 0.18, ease: 'easeOut' as const };
