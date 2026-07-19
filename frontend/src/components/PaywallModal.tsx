@@ -15,7 +15,7 @@ interface PaywallModalProps {
 
 const PRO_PERKS = [
   'Unlimited AI task prioritization & daily planning',
-  'Chrono-Coach conversational mentor',
+  'Unlimited Chrono-Coach mentor sessions',
   'Unlimited Voice Notes',
   'Priority Gemini model routing (fewer fallbacks)',
 ];

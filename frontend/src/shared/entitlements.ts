@@ -28,7 +28,9 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   free: {
     dailyAiCalls: FREE_DAILY_AI_CALLS,
     maxVoiceNotes: FREE_MAX_VOICE_NOTES,
-    productivityCoach: false,
+    // Coach is available to free users too - it consumes the shared daily
+    // AI-call quota (enforceAiQuota) instead of being hard Pro-gated.
+    productivityCoach: true,
   },
   pro: {
     dailyAiCalls: 'unlimited',

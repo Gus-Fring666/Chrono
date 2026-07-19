@@ -85,6 +85,13 @@ e2e-test-chrono@example.com / TestPass123! (real Firebase project)
   remind about adding the qr_code.credited webhook event.
 
 ## AI integrations audit (June 19, 2026)
+- PRODUCT CHANGE (user request): Chrono-Coach is no longer hard Pro-gated —
+  it now consumes the shared 5/day free AI credits (requirePro → enforceAiQuota
+  on /api/productivity-coach; free.productivityCoach=true in entitlements).
+  Verified: free user gets 5 real Gemini coach answers, 6th returns
+  QUOTA_EXCEEDED → friendly quota chat message + paywall opens; header shows
+  "0 AI left". Pro users unlimited (unchanged). requirePro kept in billing.ts
+  (currently unused) in case a hard-gated feature returns.
 - ROOT CAUSE of "systems taking a breather": user's own account is NOT Pro.
   Coach endpoint correctly returned 403 PRO_REQUIRED, but ProductivityCoach's
   generic catch displayed the misleading fallback text. FIXED: PaywallError now

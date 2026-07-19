@@ -3,7 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
-import { requireAuth, enforceAiQuota, requirePro } from "./server/billing";
+import { requireAuth, enforceAiQuota } from "./server/billing";
 import { stripeRouter, stripeWebhookRouter } from "./server/stripeRoutes";
 import { stripePassRouter, stripePassWebhookRouter } from "./server/stripePassRoutes";
 import { razorpayRouter, razorpayWebhookRouter } from "./server/razorpayRoutes";
@@ -405,7 +405,9 @@ app.post("/api/suggest-goals", requireAuth, enforceAiQuota, async (req, res) => 
 });
 
 // 5D: AI Productivity Coach Chat Endpoint (Interactive)
-app.post("/api/productivity-coach", requireAuth, requirePro, async (req, res) => {
+// Free users can use the Coach within their 5 daily AI credits; once the
+// quota is spent, enforceAiQuota returns QUOTA_EXCEEDED and the paywall opens.
+app.post("/api/productivity-coach", requireAuth, enforceAiQuota, async (req, res) => {
   let message: string = "";
   let history: any[] = [];
   try {

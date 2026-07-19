@@ -113,11 +113,15 @@ export default function ProductivityCoach({ userId, isOpen, onClose }: Productiv
     } catch (err: any) {
       console.error(err);
       const isPaywall = err instanceof PaywallError;
+      const paywallText =
+        isPaywall && err.code === 'QUOTA_EXCEEDED'
+          ? "**You've used today's 5 free AI actions.** ✨\n\nYour free credits reset tomorrow — or upgrade to Chrono Pro for unlimited coaching and AI planning. I just opened the upgrade window for you!"
+          : "**Chrono-Coach is a Pro feature.** ✨\n\nUpgrade to Chrono Pro to unlock unlimited coaching sessions — I just opened the upgrade window for you. Once you're Pro, send that message again and I'll build your full action plan!";
       const errorMsg: ChatMessage = {
         id: Math.random().toString(),
         sender: 'coach',
         text: isPaywall
-          ? "**Chrono-Coach is a Pro feature.** ✨\n\nUpgrade to Chrono Pro to unlock unlimited coaching sessions — I just opened the upgrade window for you. Once you're Pro, send that message again and I'll build your full action plan!"
+          ? paywallText
           : "Apologies, my systems are currently taking a quick breather. Let me know if you want me to re-formulate our plan!",
         timestamp: new Date().toISOString()
       };
