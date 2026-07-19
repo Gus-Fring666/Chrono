@@ -5,7 +5,7 @@ import { ChatMessage } from '../types';
 import { Sparkles, Send, Bot, X, CheckSquare, Calendar, ChevronRight, Check } from 'lucide-react';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import MicButton from './MicButton';
-import { authedFetch } from '../lib/apiClient';
+import { authedFetch, PaywallError } from '../lib/apiClient';
 import DOMPurify from 'dompurify';
 
 interface ProductivityCoachProps {
@@ -112,10 +112,13 @@ export default function ProductivityCoach({ userId, isOpen, onClose }: Productiv
       }
     } catch (err: any) {
       console.error(err);
+      const isPaywall = err instanceof PaywallError;
       const errorMsg: ChatMessage = {
         id: Math.random().toString(),
         sender: 'coach',
-        text: "Apologies, my systems are currently taking a quick breather. Let me know if you want me to re-formulate our plan!",
+        text: isPaywall
+          ? "**Chrono-Coach is a Pro feature.** ✨\n\nUpgrade to Chrono Pro to unlock unlimited coaching sessions — I just opened the upgrade window for you. Once you're Pro, send that message again and I'll build your full action plan!"
+          : "Apologies, my systems are currently taking a quick breather. Let me know if you want me to re-formulate our plan!",
         timestamp: new Date().toISOString()
       };
       setMessages(prev => [...prev, errorMsg]);

@@ -84,6 +84,20 @@ e2e-test-chrono@example.com / TestPass123! (real Firebase project)
   dashboard (steps provided); re-verify create-qr-code endpoint once done and
   remind about adding the qr_code.credited webhook event.
 
+## AI integrations audit (June 19, 2026)
+- ROOT CAUSE of "systems taking a breather": user's own account is NOT Pro.
+  Coach endpoint correctly returned 403 PRO_REQUIRED, but ProductivityCoach's
+  generic catch displayed the misleading fallback text. FIXED: PaywallError now
+  renders a proper "Chrono-Coach is a Pro feature" chat message (paywall modal
+  opens simultaneously). Verified in-browser with free-test user.
+- ALL 5 AI endpoints verified returning real Gemini output for Pro users:
+  /api/productivity-coach (9s, tasks+planner blocks for the user's exact exam
+  scenario), /api/generate-day, /api/suggest-goals, /api/suggest-task-time,
+  /api/prioritize. Model fallback chain (gemini-3.5-flash → 3.1-flash-lite →
+  flash-latest) all exist for this key.
+- Test accounts: free-test-chrono@example.com / TestPass123! (FREE tier, for
+  paywall testing)
+
 ## Code review pass (June 19, 2026)
 - APPLIED: XSS fix (DOMPurify sanitization on Chrono-Coach dangerouslySetInnerHTML,
   ALLOWED_TAGS strong/em/br) — verified rendering unchanged; index-as-key fixes
