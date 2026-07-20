@@ -84,6 +84,20 @@ e2e-test-chrono@example.com / TestPass123! (real Firebase project)
   dashboard (steps provided); re-verify create-qr-code endpoint once done and
   remind about adding the qr_code.credited webhook event.
 
+## Launch adjustments (June 20, 2026)
+- Stripe UI-disabled per user: clicking the Stripe button in PaywallModal shows
+  an amber "currently in building mode — use Razorpay" notice
+  (data-testid="stripe-building-notice") instead of starting checkout. ALL
+  Stripe backend code/webhooks remain intact — re-enable by pointing the
+  button back to handleStripeUpgradeDisabled (the preserved original handler).
+  Fixed a hooks-order crash introduced during this change (useState was below
+  an early return) — verified in-browser.
+- Vercel/Netlify: no built-in Emergent integration; path = Save to GitHub →
+  connect repo. Caveat: Express backend needs serverless adaptation there.
+- Emergent production deploy attempt FAILED (Cloud Build build_image error).
+  Local `yarn build` passes cleanly (vite + server.cjs + PWA), so failure is
+  pipeline-side; not yet debugged (user pivoted to Vercel/Netlify).
+
 ## AI integrations audit (June 19, 2026)
 - PRODUCT CHANGE (user request): Chrono-Coach is no longer hard Pro-gated —
   it now consumes the shared 5/day free AI credits (requirePro → enforceAiQuota

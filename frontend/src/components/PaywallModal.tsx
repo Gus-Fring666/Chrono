@@ -39,6 +39,7 @@ export default function PaywallModal({ userId }: PaywallModalProps) {
   const [qrExpired, setQrExpired] = useState(false);
   const [stripeMode, setStripeMode] = useState<'subscription' | 'pass' | 'unconfigured'>('subscription');
   const [passNotice, setPassNotice] = useState('');
+  const [stripeBuildingNotice, setStripeBuildingNotice] = useState(false);
 
   // Which Stripe flow the server is configured for (recurring subscription
   // vs one-time 30-day pass via the Emergent test key).
@@ -144,7 +145,15 @@ export default function PaywallModal({ userId }: PaywallModalProps) {
       ? "You've used today's free AI actions"
       : 'Upgrade to Chrono Pro';
 
-  const handleStripeUpgrade = async () => {
+  // Stripe payments are intentionally disabled for launch — clicking the card
+  // option shows a "building mode" notice instead of starting a checkout.
+  const handleStripeUpgrade = () => {
+    setError('');
+    setPassNotice('');
+    setStripeBuildingNotice(true);
+  };
+
+  const handleStripeUpgradeDisabled = async () => {
     setLoadingProvider('stripe');
     setError('');
     try {
@@ -348,6 +357,15 @@ export default function PaywallModal({ userId }: PaywallModalProps) {
                 ? 'Pay with card (Stripe) — 30-day pass'
                 : 'Pay with international card (Stripe)'}
             </button>
+            {stripeBuildingNotice && (
+              <div
+                data-testid="stripe-building-notice"
+                className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-300"
+              >
+                🚧 Card payments (Stripe) are currently in building mode and will be available soon.
+                Please use <span className="font-semibold text-white">Pay with UPI / Cards (Razorpay)</span> to upgrade for now.
+              </div>
+            )}
           </div>
         )}
 
